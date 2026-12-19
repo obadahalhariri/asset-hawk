@@ -1,5 +1,6 @@
 package com.assethawk.backend.repository;
 
+import com.assethawk.backend.TestcontainersConfiguration;
 import com.assethawk.backend.entity.Asset;
 import com.assethawk.backend.entity.AssetStatus;
 import com.assethawk.backend.entity.Category;
@@ -8,11 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.Optional;
 
@@ -21,12 +19,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers
+@Import(TestcontainersConfiguration.class)
 class AssetRepositoryTest {
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16.4-alpine");
-
     @Autowired
     private AssetRepository assetRepository;
 
@@ -76,7 +70,7 @@ class AssetRepositoryTest {
 
         Asset asset2 = createAsset("iPhone 14", "SN-IPHONE-002", AssetStatus.AVAILABLE, category);
         assetRepository.saveAndFlush(asset2);
-        
+
         assertThat(assetRepository.count()).isEqualTo(2);
     }
 
